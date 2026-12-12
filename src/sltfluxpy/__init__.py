@@ -3,7 +3,7 @@ from .messages import *
 from .users import *
 from .misc import *
 from .gateway import *
-from .config import *
+from .content import *
 from .config import *
 from .log import *
 from .instance import *

@@ -20,6 +20,8 @@ async def gatewayconnect(subscriptions):
         async def receiver():
             async for message in websocket:
                 await queue.put(json.loads(message))
+                if advancedlog:
+                    print(message)
 
         async def heartbeat():
             while True:
@@ -28,14 +30,22 @@ async def gatewayconnect(subscriptions):
         
         heartbeat_task = asyncio.create_task(heartbeat())
         receiver_task = asyncio.create_task(receiver())
-        await lazyrequest(websocket, subscriptions)
         
         log.success("Done subscribing to channels, websocket ready!")
         try:
+
+            ready = False
+
             while True:
                 message = await queue.get()
+
+                if message.get("t") == "READY" and not ready:
+                    await lazyrequest(websocket, subscriptions)
+                    ready = True
+
                 yield message
                 queue.task_done()
+
         finally:
             heartbeat_task.cancel()
             receiver_task.cancel()

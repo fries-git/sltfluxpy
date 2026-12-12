@@ -1,9 +1,12 @@
 token = None
 global api
-api = "https://fluxer.app/api/v1"
+api = "https://fluxer.com/api/v1"
 global gatewayapi
 gatewayapi = "wss://gateway.fluxer.app?v=1&encoding=json"
 advanced_logging = False
+bot = False
+authorization = token
+
 from .log import *
 from .instance import wellknown
 
@@ -21,7 +24,17 @@ def automaticapi(instanceurl):
 
 def settoken(tokenin):
     global token
+    global authorization
     token = tokenin
+    authorization = token
+
+def setbottoken(tokenin):
+    global token
+    global bot
+    global authorization
+    bot = True
+    token = tokenin
+    authorization = f"Bot {token}"
 
 def setapi(apiin):
     global api
@@ -32,6 +45,7 @@ def setgateway(apiin):
     gatewayapi = apiin
 
 def doadvancedlogging(boolean):
+    """Warning: Generally an unsafe function meant only for debugging. If you do not know what you are doing, DO NOT USE! It can "leak" passwords, captcha tokens, etc. directly to the console."""
     if isinstance(boolean, bool):
         global advanced_logging
         advanced_logging = boolean

@@ -1,18 +1,21 @@
 from rich.console import Console
 from rich.markdown import Markdown
-import requests
+from pathlib import Path
 
 def github():
     print("><> Come support and fork the project at: https://github.com/fries-git/sltfluxpy <><")
 
-def readme():
+def printmd(file):
     console = Console()
-    with open("README.md") as readme:
+    filepath = Path(__file__).parent / file
+
+    with open(filepath, encoding="utf-8") as readme:
         markdown = Markdown(readme.read())
+
     console.print(markdown)
-    
-def docs():
-    console = Console()
-    with open("DOCS.md") as readme:
-        markdown = Markdown(readme.read())
-    console.print(markdown)
+
+def who():
+    printmd("who.md")
+
+def why():
+    printmd("why.md")
