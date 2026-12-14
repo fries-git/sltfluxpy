@@ -4,3 +4,4 @@
 /dist
 /src/sltfluxpy.egg-info
 /.vscode
+vc.py

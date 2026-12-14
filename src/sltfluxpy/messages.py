@@ -58,3 +58,31 @@ def getmessagesbeforeid(channel_id, count, before_id):
     authorization = config.authorization
     response = requests.get(f"{api}/channels/{channel_id}/messages",headers={"Authorization": authorization,"Origin": "https://web.fluxer.app"},params={"before": before_id, "limit": count})
     return response.json()
+
+def embedsimple(title=None, description=None, color=None, footer=None):
+    embed = {}
+
+    if title is not None:
+        embed["title"] = title
+
+    if description is not None:
+        embed["description"] = description
+
+    if color is not None:
+        embed["color"] = color
+
+    if footer is not None:
+        embed["footer"] = {
+            "text": footer
+        }
+
+    return [embed]
+
+def sendembed(channel_id, embed):
+    token = config.token
+    api = config.api
+    authorization = config.authorization
+    response = requests.post(f"{api}/channels/{channel_id}/messages", headers={"Authorization": authorization,"Content-Type": "application/json", "Origin":"https://web.fluxer.app"}, json={"embeds":embed})
+    if advancedlog:
+        print (response.json())
+    return(response.json()) 

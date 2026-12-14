@@ -1,6 +1,7 @@
 from rich.console import Console
 from rich.markdown import Markdown
 from pathlib import Path
+import sounddevice as sd
 
 def github():
     print("><> Come support and fork the project at: https://github.com/fries-git/sltfluxpy <><")
@@ -19,3 +20,6 @@ def who():
 
 def why():
     printmd("why.md")
+
+def listmics():
+    return [(i, device["name"]) for i, device in enumerate(sd.query_devices())if device["max_input_channels"] > 0]
