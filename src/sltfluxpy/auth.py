@@ -41,11 +41,11 @@ def login(email, password):
 def logoutmanual(token):
     api = config.api
     response = requests.post(f"{api}/auth/logout", headers={"Authorization": token, "Content-Type": "application/json", "Origin": "https://web.fluxer.app"})
-    return("Logged out.")
+    return(True)
 
 def logout():
     authorization = config.authorization
     token = config.token
     api = config.api
     response = requests.post(f"{api}/auth/logout", headers={"Authorization": authorization, "Content-Type": "application/json", "Origin": "https://web.fluxer.app"})
-    return("Logged out.")
+    return(True)

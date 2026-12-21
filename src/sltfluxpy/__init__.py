@@ -8,3 +8,4 @@ from .config import *
 from .log import *
 from .instance import *
 from .guilds import *
+from .webhooks import *

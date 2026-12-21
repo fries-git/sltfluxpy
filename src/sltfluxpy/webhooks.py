@@ -20,9 +20,8 @@ def listchannelwebhooks(channel_id):
     response = requests.get(f"{api}/channels/{channel_id}/webhooks",headers={"Authorization": authorization,"Content-Type": "application/json","Origin": "https://web.fluxer.app"})
     return(response.json())
 
-def posttowebhook(channel_id, name):
-    token = config.token
+def posttowebhook(webhookid, webhooktoken, username, content):
     authorization = config.authorization
     api = config.api
-    response = requests.post(f"{api}/channels/{channel_id}/webhooks",headers={"Authorization": authorization,"Content-Type": "application/json","Origin": "https://web.fluxer.app"},json={"name": name})
-    return(response.json())
+    response = requests.post(f"{api}/webhooks/{webhookid}/{webhooktoken}",headers={"Content-Type": "application/json"},json={"username": username, "content": content})
+    return(True) 

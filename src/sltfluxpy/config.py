@@ -10,6 +10,12 @@ authorization = token
 from .log import *
 from .instance import wellknown
 
+def discordapi():
+    global api
+    global gatewayapi
+    api = "https://discord.com/api/v9"
+    gatewayapi = "wss://gateway.discord.gg/?v=10&encoding=json"
+
 def automaticapi(instanceurl):
     data = wellknown(instanceurl)
     endpoints = data["endpoints"]

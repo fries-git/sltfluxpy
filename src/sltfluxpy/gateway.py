@@ -7,12 +7,6 @@ from livekit import rtc
 
 advancedlog = config.advanced_logging
 websocket = None
-room = None
-mic_source = None
-mic_track = None
-mic_stream = None
-mic_task = None
-mic_publication = None
 
 async def gatewayconnect(subscriptions):
     token = config.token
@@ -28,8 +22,6 @@ async def gatewayconnect(subscriptions):
         async def receiver():
             async for message in websocket:
                 await queue.put(json.loads(message))
-                if advancedlog:
-                    print(message)
 
         async def heartbeat():
             while True:
@@ -52,15 +44,7 @@ async def gatewayconnect(subscriptions):
                     await lazyrequest(websocket, subscriptions)
                     ready = True
 
-                elif event == "VOICE_SERVER_UPDATE":
-                    data = message.get("d", {})
-                    await connectvc(data["endpoint"], data["token"])
 
-                elif event == "VOICE_STATE_UPDATE":
-                    pass
-
-                elif event == "GATEWAY_ERROR":
-                    print("GATEWAY ERROR:", message.get("d", message))
                 
                 yield message
                 queue.task_done()
@@ -73,110 +57,69 @@ async def gatewayconnect(subscriptions):
 async def lazyrequest(websocket, message):
     await websocket.send(json.dumps(message))
 
-async def joinvc(guild_id, channel_id):
-    if websocket is None:
-        raise RuntimeError("Not connected to gateway!")
+async def discordgatewayconnect(intents=513):
+    if intents == "all":
+        intents = 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 | 4096 | 8192 | 16384 | 32768 | 65536 | 1048576 | 2097152 | 16777216 | 33554432
+    if intents == "user":
+        intents = None
+    token = config.token
+    gatewayapi = "wss://gateway.discord.gg/?v=10&encoding=json"
 
-    payload = {"op": 4,"d": {"guild_id": str(guild_id),"channel_id": str(channel_id),"self_mute": False,"self_deaf": False}}
+    async with connect(gatewayapi, max_size=10 * 1024 * 1024) as discord_ws:
+        log.success("Connected to Discord gateway!")
 
-    await websocket.send(json.dumps(payload))
+        queue = asyncio.Queue()
+        sequence = None
+        heartbeat_task = None
 
-async def leavevc(guild_id):
-    if websocket is None:
-        raise RuntimeError("Not connected to gateway!")
+        async def receiver():
+            async for message in discord_ws:
+                await queue.put(json.loads(message))
 
-    await stopmic()
+        async def heartbeat(interval):
+            await asyncio.sleep(interval / 1000)
+            while True:
+                await discord_ws.send(json.dumps({"op": 1,"d": sequence}))
+                await asyncio.sleep(interval / 1000)
 
-    await websocket.send(json.dumps({"op": 4,"d": {"guild_id": guild_id,"channel_id": None}}))
+        receiver_task = asyncio.create_task(receiver())
 
-    if room is not None:
-        await room.disconnect()
-
-async def connectvc(endpoint, token):
-    global room
-    print("LiveKit endpoint:", endpoint)
-    if room is not None:
-        await room.disconnect()
-    room = rtc.Room()
-
-    room.on("data_received", on_data_received)
-    await room.connect(endpoint, token)
-    log.success("Connected to LiveKit voice server!")
-
-def getroom():
-    return room
-
-def on_data_received(packet):
-    print("Received:", packet.data.decode("utf-8"))
-
-async def startmic(device=None):
-    """"""
-    global mic_source, mic_track, mic_stream, mic_task, mic_publication
-
-    if room is None or not room.isconnected():
-        raise RuntimeError("Not connected to a voice channel!")
-
-    if mic_stream is not None:
-        return
-
-    import sounddevice as sd
-
-    mic_source = rtc.AudioSource(48000, 1)
-    mic_track = rtc.LocalAudioTrack.create_audio_track("microphone", mic_source)
-
-    options = rtc.TrackPublishOptions()
-    options.source = rtc.TrackSource.SOURCE_MICROPHONE
-
-    mic_publication = await room.local_participant.publish_track(mic_track, options)
-
-    loop = asyncio.get_running_loop()
-    queue = asyncio.Queue(maxsize=50)
-
-    def callback(indata, frames, time_info, status):
-        audio = bytes(indata)
-
-        def enqueue():
-            try:
-                queue.put_nowait(audio)
-            except asyncio.QueueFull:
-                pass
-
-        loop.call_soon_threadsafe(enqueue)
-
-    mic_stream = sd.RawInputStream(device=device,samplerate=48000,channels=1,dtype="int16",blocksize=480,callback=callback)
-
-    mic_stream.start()
-
-    async def send_audio():
-        while True:
-            audio = await queue.get()
-
-            frame = rtc.AudioFrame(data=audio,sample_rate=48000,num_channels=1,samples_per_channel=480)
-
-            await mic_source.capture_frame(frame)
-
-    mic_task = asyncio.create_task(send_audio())
-    log.success("Microphone transmitting!")
-
-async def stopmic():
-    global mic_source, mic_track, mic_stream, mic_task, mic_publication
-
-    if mic_stream is not None:
-        mic_stream.stop()
-        mic_stream.close()
-
-    if mic_task is not None:
-        mic_task.cancel()
         try:
-            await mic_task
-        except asyncio.CancelledError:
-            pass
+            identified = False
 
-    if mic_publication is not None and room is not None and room.isconnected():
-        await room.local_participant.unpublish_track(mic_publication.sid)
+            while True:
+                message = await queue.get()
 
-    mic_source = None
-    mic_track = None
-    mic_stream = None
-    mic_task = None
-    mic_publication = None
+                op = message.get("op")
+                event = message.get("t")
+
+                if message.get("s") is not None:
+                    sequence = message["s"]
+
+                if op == 10 and not identified:
+                    interval = message["d"]["heartbeat_interval"]
+
+                    heartbeat_task = asyncio.create_task(heartbeat(interval))
+                    if intents:
+                        authobj = {"op": 2,"d": {"token": token,"intents": intents,"properties": {"os": "Linux","browser": "sltfluxpy","device": "desktop"}}}
+                    else:
+                        authobj = {"op": 2,"d": {"token": token,"properties": {"os": "Linux","browser": "Firefox","device": "desktop"}}}
+
+                    await discord_ws.send(json.dumps(authobj))
+                    identified = True
+
+                elif op == 1:await discord_ws.send(json.dumps({"op": 1,"d": sequence}))
+
+                elif event == "READY":
+                    log.success("Discord gateway ready!")
+
+                yield message
+                queue.task_done()
+
+        finally:
+            if heartbeat_task:
+                heartbeat_task.cancel()
+
+            receiver_task.cancel()
+
+# Sound removed while discord compatability added.

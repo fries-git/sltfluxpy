@@ -58,7 +58,7 @@ def getuserpfp(id):
     response = response.json()
     success(response)
     response = response["avatar"]
-    return f"https://fluxerusercontent.com/avatars/{id}/{response}.png"
+    return(f"https://fluxerusercontent.com/avatars/{id}/{response}.png")
 
 def changepfp(url):
     authorization = config.authorization
@@ -75,7 +75,7 @@ def changepfp(url):
         return("URL did not return an image")
 
     image_data = base64.b64encode(image.content).decode("utf-8")
-    response = requests.patch("https://api.fluxer.app/v1/users/@me",headers={"Authorization": authorization,"Content-Type": "application/json"},json={"avatar": f"data:{mimetype};base64,{image_data}"})
+    response = requests.patch(f"{api}/users/@me",headers={"Authorization": authorization,"Content-Type": "application/json"},json={"avatar": f"data:{mimetype};base64,{image_data}"})
 
     return response
 
@@ -91,7 +91,7 @@ def setnote(userid, content):
     token = config.token
     api = config.api
     response = requests.put(f"{api}/users/@me/notes/{userid}",json={"note":content},headers={"Authorization": authorization,"Content-Type": "application/json","Origin": "https://web.fluxer.app"})
-    return("Note set successfully.")
+    return(True)
 
 def getcurrentuser():
     authorization = config.authorization

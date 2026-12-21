@@ -25,3 +25,18 @@ def permabanmember(guild_id, user_id, reason):
     js = {"reason": reason}
     response = requests.put(f"{api}/guilds/{guild_id}/bans/{user_id}", json=js, headers={"Authorization": authorization,"Content-Type": "application/json", "Origin":"https://web.fluxer.app"})
     return(response.json())
+
+def guildinfo(guild_id):
+    authorization = config.authorization
+    api = config.api
+    response = requests.get(f"{api}/guilds/{guild_id}", headers={"Authorization": authorization,"Content-Type": "application/json", "Origin":"https://web.fluxer.app"})
+    return(response.json())
+
+def guildname(guild_id):
+    authorization = config.authorization
+    api = config.api
+    response = requests.get(f"{api}/guilds/{guild_id}", headers={"Authorization": authorization,"Content-Type": "application/json", "Origin":"https://web.fluxer.app"})
+    return(str(response.json()["name"]))
+
+def guildownerid(guild_id):
+    return(guildinfo(guild_id)["owner_id"])
