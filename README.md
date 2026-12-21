@@ -29,7 +29,7 @@ From [Fluxer VSCode Extension](https://marketplace.visualstudio.com/items?itemNa
 *To set token use `settoken(token)`*
 
 ### Login:
--# **Note that login is considered a currently "dangerous" function that results in hard ratelimiting and I have to fix it.**
+**Note that login is considered a currently "dangerous" function that results in hard ratelimiting and I have to fix it.**
 
 ```py
 from sltfluxpy import login
@@ -92,3 +92,5 @@ async def connect():
 if __name__ == "__main__":
     asyncio.run(connect())
 ```
+
+🍟 - Fries
