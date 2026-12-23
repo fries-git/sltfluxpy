@@ -16,6 +16,12 @@ def discordapi():
     api = "https://discord.com/api/v9"
     gatewayapi = "wss://gateway.discord.gg/?v=10&encoding=json"
 
+def fluxerapi():
+    global api
+    global gatewayapi
+    api = "https://fluxer.com/api/v1"
+    gatewayapi = "wss://gateway.fluxer.app?v=1&encoding=json"
+
 def automaticapi(instanceurl):
     data = wellknown(instanceurl)
     endpoints = data["endpoints"]
