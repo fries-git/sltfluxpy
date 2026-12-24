@@ -9,6 +9,7 @@ advancedlog = config.advanced_logging
 websocket = None
 
 async def gatewayconnect(subscriptions):
+    """Must pass in generateguildlist() into this function."""
     token = config.token
     gatewayapi = config.gatewayapi
     global websocket
@@ -58,6 +59,7 @@ async def lazyrequest(websocket, message):
     await websocket.send(json.dumps(message))
 
 async def discordgatewayconnect(intents=513):
+    """Usually recommended you pass in the string 'all' into this function. Otherwise you can do intents via numbers (google it) like: int | int | int..."""
     if intents == "all":
         intents = 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 | 4096 | 8192 | 16384 | 32768 | 65536 | 1048576 | 2097152 | 16777216 | 33554432
     if intents == "user":

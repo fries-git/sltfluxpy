@@ -29,7 +29,7 @@ From [Fluxer VSCode Extension](https://marketplace.visualstudio.com/items?itemNa
 *To set token use `settoken(token)`*
 
 ### Login:
-**Note that login is considered a currently "dangerous" function that results in hard ratelimiting and I have to fix it.**
+**Note that login is considered a currently "dangerous" function that results in hard ratelimiting and I have to fix it. Also, it only works if you have no 2FA or Phone Verification slop on your account, and are instead cool.**
 
 ```py
 from sltfluxpy import login
@@ -46,12 +46,11 @@ import asyncio
 from sltfluxpy import login, sendmessage, generateguildlist, gateway, getchanneldata
 
 async def connect():
-    guildlist = generateguildlist(token)
-    print(guildlist)
-    async for data in gateway.gatewayconnect(token, guildlist):
+    async for data in gateway.gatewayconnect(generateguildlist()):
         event = data.get("t")
         payload = data.get("d")
-        ...
+        if event == "MESSAGE_CREATE":
+            print(payload)
 
 if __name__ == "__main__":
     asyncio.run(connect())

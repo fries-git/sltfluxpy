@@ -8,6 +8,7 @@ import time
 advancedlogging = config.advanced_logging
 
 def login(email, password):
+    """(absolute shit dont use) Tries to get token from email + password."""
     try:
         api = config.api
         js = {"email": email,"password": password}
@@ -39,13 +40,14 @@ def login(email, password):
             print(str(e))
 
 def logoutmanual(token):
+    """Invalidates a token."""
     api = config.api
     response = requests.post(f"{api}/auth/logout", headers={"Authorization": token, "Content-Type": "application/json", "Origin": "https://web.fluxer.app"})
     return(True)
 
 def logout():
+    """Invalidates current token."""
     authorization = config.authorization
-    token = config.token
     api = config.api
     response = requests.post(f"{api}/auth/logout", headers={"Authorization": authorization, "Content-Type": "application/json", "Origin": "https://web.fluxer.app"})
     return(True)
